@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-**Guides** — a static site of long-form guides and Markdown deep dives on whatever topic is worth understanding properly (AI engineering and finance today).
+**Guides** — a static site of long-form guides and Markdown deep dives on whatever topic is worth understanding properly (AI engineering, AI strategy and governance, and finance today).
 
 **Hosting and naming.** The public entry point is **https://guides.vinothhaldorai.com/**, a Cloudflare-fronted custom subdomain; GitHub Pages also serves the same files at https://vinovator.github.io/my-ai-guides/. Because the content is reachable on two hosts, `index.html` declares `<link rel="canonical">` and `og:url`/`og:image` pointing at the subdomain — keep those on the subdomain if you touch them. The site is linked from the "Guides" tab on https://vinothhaldorai.com, so the brand is deliberately **Guides**, matching that nav label and the subdomain; the masthead shows `Vinoth Haldorai / Guides` and the footer carries a backlink, so the page reads as a section of the main site rather than an orphan. "Deep dive" remains a **content format label**, not a brand — do not confuse the two when editing copy. There is **no build step, no package manager, no test suite, and no server-side code** — everything is rendered client-side from CDN scripts.
 
@@ -146,11 +146,11 @@ array inside `hub.js`; a renderer in the same file builds the page at load from 
 Its structure, top to bottom:
 
 ```
-masthead          Vinoth Haldorai / Guides · subject links (md+) · theme toggle   (sticky)
+masthead          Vinoth Haldorai / Guides · subject links (880px+) · theme toggle   (sticky)
 statement         "Guides", one factual paragraph, computed stats, the format key
 recently updated  the three most recently updated items, with dates
 controls          format buttons (All, Deep dives, Guides, Cheat sheets) + search
-subject sections  AI engineering, Finance and economics: one row per item
+subject sections  AI engineering, AI strategy and governance, Finance and economics: one row per item
                   (title, description, format · lessons · length, "Updated Mon YYYY");
                   cheat sheets share one line at the end of their section
 ```
@@ -208,7 +208,7 @@ command in its header comment.
     under the cheat-sheet line. Put a matching dated `<aside role="note">` at the top of the guide
     page itself, since many readers arrive there from search.
 - **Category = subject, never format.** Must match a `CATEGORIES[*].name` exactly; empty categories
-  don't render. Today: `AI engineering` and `Finance and economics`. Each entry is
+  don't render. Today: `AI engineering`, `AI strategy and governance` and `Finance and economics`. Each entry is
   `{ name, accent, blurb }`; keep the `accent` field even though every subject uses blue, because
   `scripts/check-site.mjs` finds category names through it. A new subject is just a new entry.
 
@@ -296,6 +296,18 @@ In addition to the per-framework HTML guides, the repo supports **multi-lesson t
 - **"Check yourself" questions** use a native `<details><summary>Show the answer</summary>…</details>`
   block, with a blank line after `<summary>` and before `</details>` so the answer is parsed as
   Markdown. `tutorial.html` styles it for both themes; no script is involved.
+- **Callouts** are ordinary blockquotes that open with a bold label: `> **Professor's note.**`,
+  `**Coach's corner.**`, `**Adviser's lens.**`, `**Tip.**`, `**Framework: <Name>.**`, `**Try this prompt.**`,
+  `**Useful read.**`, `**Useful link.**`, `**Did you know?**` and `**Watch out.**`. `decorateCallouts()`
+  in `tutorial.html` matches the label against its `CALLOUTS` map (punctuation and anything after a
+  colon ignored) and adds `callout callout--<kind>`, `role="note"` and a Font Awesome icon; each kind
+  sets `--co` to a palette hue for the border, tint and icon only, so text keeps body contrast in
+  both themes. Any other blockquote, such as `> **The lesson:**`, keeps the emerald house style.
+  Fences tagged ```` ```prompt ```` or ```` ```template ```` wrap instead of scrolling and get a Copy
+  button (with an `execCommand` fallback and a live region outside `#content`). New labels go in
+  `CALLOUTS` and get a `.callout--<kind>` rule; the governing-ai build reads the map, so the two cannot
+  drift. Only the blueprint's lesson list may use `.md` links: the sidebar takes its order and titles
+  from the first `.md` link to each file, so link anywhere else with `?slug=…&lesson=…`.
 - **Originals and build scripts live in `_source/<slug>/`**, which is git-ignored, so a source PDF,
   deck or Word file never gets published (the bond guide's .docx/.pptx and the commodity, Japan and
   derivatives PDFs are there). The **commodity-markets** deep dive is generated: its lessons are written in
@@ -323,7 +335,22 @@ In addition to the per-framework HTML guides, the repo supports **multi-lesson t
   it was built from and `fact-ledger.md` are in the same folder, and `qa/qa.html?slug=…&lesson=…&w=390&theme=dark`,
   served locally and loaded with headless Chrome's `--dump-dom`, prints one `QARESULT` line per page
   (horizontal overflow, unwrapped figures, Mermaid failures, console errors).
-- **Adding a deep dive**: the user drops the `<slug>/` folder; then prompt Claude to add the registry entry — a single `{ type:'tutorial', format:'deep-dive', category:'<topic>', title:…, href:'tutorial.html?slug=<slug>', lessons:N, minutes:N, updated:…, tags:[…], description:… }` object appended to `CARDS` in `hub.js`. If it opens a new subject, add a `CATEGORIES` entry and its accent classes to the marker block in `index.html`.
+- The **governing-ai** deep dive (AI governance) is generated from `_source/governing-ai/`, which
+  also holds the original handbook (`.md`/`.docx`), its eight diagrams in `reference/`, the original
+  toolkit workbook and `fact-ledger.md`. `charts/model.py` is the single source of every computed
+  number (the Northbridge value case, expected losses, the tiering scores, survey figures, the
+  illustrative board page); `charts/checks.py` checks it against the prose and against the original
+  workbook's cached results. Diagrams use a `D(Fig)` subclass in `charts/diagram.py` (cards, gates,
+  chevrons, wrapped text; no ids or `<marker>`), with figlib unchanged. `charts/build.py` adds checks
+  for leftover references to the source (handbook, "Module N", "Appendix X", companion materials,
+  claude.ai links; prose only, with an allowlist), callout-label typos, the blueprint's sidebar order,
+  required sections, relative file links, and a 38,000-word ceiling, and it deletes stale `.md`
+  output. `workbook/clean_workbook.py` writes the download
+  `tutorials/governing-ai/downloads/governing-ai-field-kit.xlsx` by rewriting shared strings and the
+  one hyperlink in place, so formulas and dropdowns survive, and fails on any leftover reference.
+  `charts/check_links.py` fetches every external link (sites that block bots are listed, not
+  failed), and `qa/run_qa.sh` runs the QA harness on every page at 390px in both themes and at 1280px.
+- **Adding a deep dive**: the user drops the `<slug>/` folder; then prompt Claude to add the registry entry — a single `{ type:'tutorial', format:'deep-dive', category:'<topic>', title:…, href:'tutorial.html?slug=<slug>', lessons:N, minutes:N, updated:…, tags:[…], description:… }` object appended to `CARDS` in `hub.js`. If it opens a new subject, add a `CATEGORIES` entry (keep `name:` and `accent:` on separate lines, which `check-site.mjs` relies on), run `node scripts/generate.mjs`, and update the hand-written copy that names the subjects: the meta, `og:description`, `og:image:alt` and lede in `index.html`, `scripts/og-image.html` (then rebuild `og-image.png`), and the README intro. The masthead shows subject links only from 880px (`landing.css`); check it still fits.
 
 ## Checks and generated files
 

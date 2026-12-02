@@ -38,6 +38,11 @@
             blurb: 'Agent frameworks, graph databases and the tools used to build AI applications.',
         },
         {
+            name: 'AI strategy and governance',
+            accent: 'blue',
+            blurb: 'How organisations decide, control and get value from AI: regulation, operating models, risk and reporting to the board.',
+        },
+        {
             name: 'Finance and economics',
             accent: 'blue',
             blurb: 'How markets and economies work: bonds, commodities, derivatives, company valuation and the economy of Japan.',
@@ -88,6 +93,15 @@
             tags: ['Python', 'Crew pattern', 'Role-playing agents'],
             description: 'Multi-agent systems built from role-based agents that work through a defined process.',
             updated: '2025-12-03', minutes: 4,
+        },
+
+        // ---- AI strategy and governance ---------------------------------------
+        {
+            type: 'tutorial', format: 'deep-dive', category: 'AI strategy and governance',
+            title: 'AI Governance', href: 'tutorial.html?slug=governing-ai',
+            tags: ['AI governance', 'EU AI Act', 'Risk appetite', 'Model risk', 'Agentic AI', 'Board reporting', 'Operating model', 'ISO 42001', 'NIST AI RMF', 'Banking', 'Energy'],
+            description: 'How a large regulated enterprise designs, runs and wins support for AI governance: the EU and UK rules, the charter and risk appetite, the operating model, lifecycle controls for generative and agentic AI, measurement, the economics of governance and a 36-month roadmap, with banking and energy as the worked setting.',
+            updated: '2026-12-02', lessons: 16, minutes: 165,
         },
 
         // ---- Finance and economics -------------------------------------------

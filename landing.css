@@ -129,7 +129,9 @@ html.dark .wordmark-dot { background: #6b7280; }
 .masthead-topics { display: none; margin-left: auto; margin-right: 1.25rem; gap: 1.5rem; font-size: 0.875rem; }
 .masthead-topics a { color: var(--muted); white-space: nowrap; }
 .masthead-topics a:hover { color: var(--accent); }
-@media (min-width: 768px) { .masthead-topics { display: flex; } }
+/* Three subject links need about 800px beside the brand; below 880px the
+   sections' own headings carry the subjects instead. */
+@media (min-width: 880px) { .masthead-topics { display: flex; } }
 
 .icon-btn {
     width: 2.75rem;
